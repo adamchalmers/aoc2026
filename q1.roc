@@ -7,34 +7,44 @@ import pf.Stdout
 # and an inferred error type.
 main! : List(OsStr) => Try({}, _)
 main! = |_args| {
+	# Read data
 	in_file : Path
 	in_file = "inputs/q1_input.txt"
 	contents = in_file.read_utf8!()?
-	q1_answer = q1(contents)?.to_str()
-	Stdout.line!("Q1: ${q1_answer}")?
-	# text = "hello"
 
-	# Stdout.line!("${text}")?
-	Ok({})
+	# Parse and solve
+	parsed = parse(contents)?
+	q1_answer = q1(parsed).to_str()
+	Stdout.line!("Q1: ${q1_answer}")?
+	q2_answer = q2(parsed).to_str()
+	Stdout.line!("Q2: ${q2_answer}")
 }
 
 Id : U32
 
 Frequency : U32
 
-q1 : Str -> Try(Id, _)
-q1 = |input_string| {
-	maybe_parsed = input_string.split_on("\n").map_try(Id.from_str)
-	match maybe_parsed {
-		Ok(parsed) => Ok(
-			parsed |> frequencies |> most_common(3)
-				|> List.fold(
-					1,
-					|a, b| a * b,
-				),
+parse : Str -> Try(List(Id), _)
+parse = |input_string| {
+	input_string.split_on("\n").map_try(Id.from_str)
+}
+
+q1 : List(Id) -> Id
+q1 = |parsed| {
+	parsed |> frequencies |> most_common(3, True)
+		|> List.fold(
+			1,
+			|a, b| a * b,
 		)
-		Err(e) => Err(e)
-	}
+}
+
+q2 : List(Id) -> Id
+q2 = |parsed| {
+	parsed |> frequencies |> most_common(3, False)
+		|> List.fold(
+			1,
+			|a, b| a * b,
+		)
 }
 
 frequencies : List(Id) -> Dict(Id, Frequency)
@@ -49,13 +59,21 @@ frequencies = |ids| {
 }
 
 ## Returns the IDs from this list, sorted by frequency (most frequent to least)
-most_common : Dict(Id, Frequency), U64 -> List(Id)
-most_common = |freqs, n| {
-	freqs.to_list().sort_by(|(_k, v)| v).map(|(k, _v)| k).rev().take_first(n)
+most_common : Dict(Id, Frequency), U64, Bool -> List(Id)
+most_common = |freqs, n, rev| {
+	items = freqs.to_list().sort_by(|(_k, v)| v).map(|(k, _v)| k)
+	if rev {
+		items.rev().take_first(n)
+	} else {
+		items.take_first(n)
+	}
 }
 
 expect
-	q1(test_data) == Ok(186276)
+	q1(parse(test_data)?) == 186276
+
+expect
+	q2(parse(test_data)?) == 193050
 
 test_data =
 	\\57
