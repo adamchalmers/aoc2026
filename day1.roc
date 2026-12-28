@@ -29,22 +29,18 @@ parse = |input_string| {
 	input_string.split_on("\n").map_try(Id.from_str)
 }
 
+product = |arg| List.fold(arg, 1, |a, b| a * b)
+
 q1 : List(Id) -> Id
 q1 = |parsed| {
 	parsed |> frequencies |> most_common(3, True)
-		|> List.fold(
-			1,
-			|a, b| a * b,
-		)
+		|> product
 }
 
 q2 : List(Id) -> Id
 q2 = |parsed| {
 	parsed |> frequencies |> most_common(3, False)
-		|> List.fold(
-			1,
-			|a, b| a * b,
-		)
+		|> product
 }
 
 frequencies : List(Id) -> Dict(Id, Frequency)
